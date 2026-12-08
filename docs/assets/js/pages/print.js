@@ -92,7 +92,7 @@
     const c = (ins[rk] || {}).permit;
     if (rk === 'owner' && p.workflow) return { img: p.area_approved_at ? sg.area : '', name: p.area_approved_at ? p.area_owner_name : '', at: p.area_approved_at };
     if (rk === 'contractor' && p.workflow) return { img: p.resp_approved_at ? sg.resp : '', name: p.resp_approved_at ? p.responsible_name : '', at: p.resp_approved_at };
-    if (rk === 'safety') return { img: done ? sg.approver : '', name: c ? c.name : (done ? p.approver_name : ''), at: c ? c.at : (done ? p.approved_at : '') };
+    if (rk === 'safety') return { img: p.approved_at ? sg.approver : '', name: c ? c.name : (p.approved_at ? p.approver_name : ''), at: c ? c.at : (p.approved_at || '') };
     return { img: '', name: c && c.name, at: c && c.at }; // permit without the workflow: typed by the จป. as before
   };
   const permitCell = rk => {
