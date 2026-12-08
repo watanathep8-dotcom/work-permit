@@ -246,7 +246,8 @@ module.exports = function run() {
   check('print page: separate approval / before / during / after columns with approval fallback', (() => {
     const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/pages/print.js'), 'utf8');
     return !/INSP_MERGED/.test(src) && /การตรวจสอบ<br>ก่อนเริ่มงาน/.test(src) && /การตรวจสอบ<br>ระหว่างทำงาน/.test(src) &&
-      /การตรวจสอบ<br>หลังเสร็จงาน/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) && /approvalRecord\(rk\)/.test(src);
+      /การตรวจสอบ<br>หลังเสร็จงาน/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) && /approvalRecord\(rk\)/.test(src) &&
+      /p\.approved_at \? p\.approver_name : ''/.test(src) && !/done \? p\.approver_name/.test(src);
   })());
   check('canReportWorkDone: approved & not reported only', WP.canReportWorkDone({ status: 'approved', es: 'approved' }) &&
     !WP.canReportWorkDone({ status: 'approved', work_done_at: '2026-10-08 10:00:00' }) && ['pending', 'rejected', 'closed'].every((s) => !WP.canReportWorkDone({ status: s })));

@@ -44,7 +44,7 @@
   const permitCell = rk => {
     if (rk === 'contractor' && p.workflow) return { name: p.resp_approved_at ? p.responsible_name : '', at: p.resp_approved_at, img: sg.resp, wait: stage === 'assign' || stage === 'resp' };
     if (rk === 'owner' && p.workflow) return { name: p.area_approved_at ? p.area_owner_name : '', at: p.area_approved_at, img: sg.area, wait: stage === 'area' };
-    if (rk === 'safety') { const c = (ins.safety || {}).permit; return { name: c ? c.name : (done ? p.approver_name : ''), at: c ? c.at : (done ? p.approved_at : ''), img: done ? sg.approver : '', wait: stage === 'safety' }; }
+    if (rk === 'safety') { const c = (ins.safety || {}).permit; return { name: c ? c.name : (p.approved_at ? p.approver_name : ''), at: c ? c.at : (p.approved_at || ''), img: p.approved_at ? sg.approver : '', wait: stage === 'safety' }; }
     return null; // legacy permit without workflow: typed by the จป. as before
   };
   // The approval signature is also the automatic before/during inspection stamp.
