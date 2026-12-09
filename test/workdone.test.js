@@ -249,6 +249,14 @@ module.exports = function run() {
       /การตรวจสอบ<br>หลังเสร็จงาน/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) && /approvalRecord\(rk\)/.test(src) &&
       /p\.approved_at \? p\.approver_name : ''/.test(src) && !/done \? p\.approver_name/.test(src);
   })());
+  check('dashboard work-type chart shows percentages and cache-busts its script', (() => {
+    const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/pages/dashboard.js'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'docs/admin/dashboard.html'), 'utf8');
+    return src.includes('const total = doughnut ? chart.data.datasets[0].data.reduce') &&
+      src.includes('Math.round(v / total * 1000) / 10') &&
+      src.includes("text: l.text + ' (' + value + ' · ' + pct + '%)'") &&
+      /dashboard\.js\?v=8/.test(html);
+  })());
   check('canReportWorkDone: approved & not reported only', WP.canReportWorkDone({ status: 'approved', es: 'approved' }) &&
     !WP.canReportWorkDone({ status: 'approved', work_done_at: '2026-10-08 10:00:00' }) && ['pending', 'rejected', 'closed'].every((s) => !WP.canReportWorkDone({ status: s })));
   const wh = WP.workDoneHTML({ status: 'approved', work_done_at: '2026-10-08 16:30:00', work_done_note: 'เสร็จ <script>', work_done_photos: [{ fid: 'abc', name: 'a"b.jpg', mime: 'image/jpeg', size: 10 }] });

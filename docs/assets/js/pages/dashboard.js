@@ -78,14 +78,17 @@
     // value labels: count above each bar / on each doughnut slice (0 is skipped)
     const valueLabels = { id: 'valueLabels', afterDatasetsDraw(chart) {
       const c = chart.ctx, doughnut = chart.config.type === 'doughnut';
+      const total = doughnut ? chart.data.datasets[0].data.reduce((s, n) => s + (+n || 0), 0) : 0;
       chart.data.datasets.forEach((ds, i) => chart.getDatasetMeta(i).data.forEach((el, j) => {
         const v = +ds.data[j]; if (!v || el.hidden) return;
+        const pct = total ? Math.round(v / total * 1000) / 10 : 0;
         let x, y;
         if (doughnut) { ({ x, y } = el.tooltipPosition()); } else { x = el.x; y = el.y - 8; }
         c.save();
         c.font = '600 13px Kanit'; c.textAlign = 'center'; c.textBaseline = doughnut ? 'middle' : 'bottom';
-        c.lineWidth = 3; c.strokeStyle = 'rgba(4,23,14,.85)'; c.strokeText(String(v), x, y);
-        c.fillStyle = '#ecfdf5'; c.fillText(String(v), x, y);
+        const label = doughnut ? pct + '%' : String(v);
+        c.lineWidth = 3; c.strokeStyle = 'rgba(4,23,14,.85)'; c.strokeText(label, x, y);
+        c.fillStyle = '#ecfdf5'; c.fillText(label, x, y);
         c.restore();
       }));
     } };
@@ -101,8 +104,16 @@
       datasets: [{ data: keys.map(k => d.byType[k] || 0), backgroundColor: keys.map(k => WT[k].color), borderColor: '#04170e', borderWidth: 3, hoverOffset: 14 }] },
       plugins: [valueLabels],
       options: { maintainAspectRatio: false, cutout: '64%', animation: { animateRotate: true, duration: 1800 }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14,
-        // legend shows the count too: "งานทั่วไป (3)"
-        generateLabels: chart => Chart.overrides.doughnut.plugins.legend.labels.generateLabels(chart).map(l => ({ ...l, text: l.text + ' (' + (chart.data.datasets[0].data[l.index] || 0) + ')' })) } } } } }));
+        // legend shows count and percentage: "งานทั่วไป (3 · 42.9%)"
+        generateLabels: chart => {
+          const values = chart.data.datasets[0].data;
+          const total = values.reduce((s, n) => s + (+n || 0), 0);
+          return Chart.overrides.doughnut.plugins.legend.labels.generateLabels(chart).map(l => {
+            const value = +(values[l.index] || 0);
+            const pct = total ? Math.round(value / total * 1000) / 10 : 0;
+            return { ...l, text: l.text + ' (' + value + ' · ' + pct + '%)' };
+          });
+        } } } } } }));
   }
   tick();
   if (WP.readOnly()) $('#reset-data').remove(); else $('#reset-data').onclick = resetData;
