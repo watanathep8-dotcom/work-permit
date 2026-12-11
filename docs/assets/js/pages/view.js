@@ -70,6 +70,14 @@
     const c = (ins[rk] || {})[sk];
     const pc = permitCell(rk);
     const auto = !c && (sk === 'before' || sk === 'during') && pc && pc.name && pc.at ? pc : null;
+    const autoAfter = c && sk === 'after' && c.source === 'safety_after_auto' ? approvalRecord(rk) : null;
+    if (autoAfter) {
+      return `<td><div class="insp-cell filled">
+                  ${autoAfter.img ? `<img class="sig-img sm" src="${autoAfter.img}">` : '<i class="fa-solid fa-stamp stamp"></i>'}
+                  <div class="insp-name">${E(c.name)}</div>
+                  <small>${c.at ? WP.thaiDate(c.at, true) : '&nbsp;'}</small>
+                </div></td>`;
+    }
     const shown = c || auto;
     if (auto) {
       return `<td><div class="insp-cell filled">

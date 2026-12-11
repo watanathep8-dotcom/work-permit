@@ -205,9 +205,23 @@ module.exports = function run() {
   const ins = r.ok && r.data.inspections;
   check('new page: before / during stamps kept, after signed', ins && ins.owner.before.name === 'อารี (เก่า)' && ins.contractor.during.name === 'สมศักดิ์ (เก่า)' &&
     ins.safety.before.name === 'จป. (เก่า)' && ins.safety.after.name === 'ผู้ดูแลระบบ จป.' && ins.safety.note === 'ok', ins);
+  check('safety after signature auto-fills responsible and area owner', ins && ins.contractor && ins.owner && ins.safety &&
+    ins.contractor.after && ins.owner.after && ins.safety.after &&
+    ins.contractor.after.name === 'สมศักดิ์ รับผิดชอบ' && ins.owner.after.name === 'อารี พื้นที่' &&
+    ins.contractor.after.at === ins.safety.after.at && ins.owner.after.at === ins.safety.after.at &&
+    ins.contractor.after.source === 'safety_after_auto' && ins.owner.after.source === 'safety_after_auto', ins);
+  r = post({ action: 'save_review', session: S, id: E.id, checklist: base.checklist, inspections: {
+    owner: { after: { name: 'อารี พื้นที่' } },
+    contractor: { after: { name: '' } },
+    safety: { after: { name: 'ผู้ดูแลระบบ จป.' } }
+  } });
+  const kept = r.ok && r.data.inspections;
+  check('auto-fill does not overwrite an existing after signature', kept &&
+    kept.owner.after.name === 'อารี พื้นที่' && kept.owner.after.at === ins.owner.after.at &&
+    kept.contractor.after.name === 'สมศักดิ์ รับผิดชอบ' && kept.contractor.after.source === 'safety_after_auto', kept);
   r = post({ action: 'save_review', session: S, id: E.id, checklist: base.checklist, inspections: { safety: { before: { name: '' } } } });
   check('a cell sent empty is still cleared (older page)', r.ok && !r.data.inspections.safety.before && r.data.inspections.safety.after.name === 'ผู้ดูแลระบบ จป.', r.data && r.data.inspections);
-  check('inspect_sign "after" (self-sign) still works', post({ action: 'inspect_sign', session: SA, id: E.id, stage: 'after' }).ok);
+  check('inspect_sign "after" cannot overwrite the automatic stamp', post({ action: 'inspect_sign', session: SA, id: E.id, stage: 'after' }).code === 'CONFLICT');
 
   // ================================================================ delete / reset trash the photos
   const eStored = JSON.parse(pSheet.data.find((x2) => String(x2[0]) === String(E.id))[pSheet.data[0].indexOf('work_done_photos')]);
@@ -240,6 +254,7 @@ module.exports = function run() {
     return !/WP\.INSP_MERGED_LABEL/.test(src) && /inspectStages\.before/.test(src) && /inspectStages\.during/.test(src) &&
       /inspectStages\.after/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) &&
       /permitCell\(rk\)/.test(src) && /\['before', 'during', 'after'\]/.test(src) && /if \(auto\)/.test(src) &&
+      /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
       /pc && pc\.wait \? 'รออนุมัติ'/.test(src) && /data-s="\$\{sk\}"/.test(src) &&
       /อนุมัติ & ตรวจสอบ \(ก่อนเริ่มงาน \/ ระหว่างทำงาน \/ หลังเสร็จงาน\)/.test(src);
   })());
@@ -247,6 +262,7 @@ module.exports = function run() {
     const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/pages/print.js'), 'utf8');
     return !/INSP_MERGED/.test(src) && /การตรวจสอบ<br>ก่อนเริ่มงาน/.test(src) && /การตรวจสอบ<br>ระหว่างทำงาน/.test(src) &&
       /การตรวจสอบ<br>หลังเสร็จงาน/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) && /approvalRecord\(rk\)/.test(src) &&
+      /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
       /p\.approved_at \? p\.approver_name : ''/.test(src) && !/done \? p\.approver_name/.test(src);
   })());
   check('dashboard work-type chart shows percentages and cache-busts its script', (() => {

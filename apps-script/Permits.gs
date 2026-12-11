@@ -1025,6 +1025,20 @@ function apiSaveReview_(d, ctx) {
       var note = str_(role.note, 500);
       if (note !== '') ins[rk].note = note; else delete ins[rk].note;
     });
+    // When the จป. signs the after-work review, stamp the two assigned approvers'
+    // after-work cells with their approval names and the same inspection time.
+    // The source marker lets view/print reuse each approver's original signature image.
+    var safetyAfter = ins.safety && ins.safety.after;
+    var safetyAfterSent = din.safety && typeof din.safety === 'object' &&
+      Object.prototype.hasOwnProperty.call(din.safety, 'after');
+    if (safetyAfterSent && safetyAfter && String(safetyAfter.name || '').trim()) {
+      ['contractor', 'owner'].forEach(function (rk) {
+        var name = rk === 'contractor' ? str_(p.responsible_name, 150) : str_(p.area_owner_name, 150);
+        if (name && (!ins[rk].after || !String(ins[rk].after.name || '').trim())) {
+          ins[rk].after = { name: name, at: safetyAfter.at || stamp, source: 'safety_after_auto' };
+        }
+      });
+    }
     p.checklist = JSON.stringify(cleanChecklist_(d.checklist));
     p.loto = JSON.stringify(cleanLoto_(d.loto));
     if (d.confined !== undefined && d.confined !== null) p.confined = JSON.stringify(cleanConfined_(d.confined));
