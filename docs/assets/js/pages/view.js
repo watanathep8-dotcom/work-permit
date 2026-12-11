@@ -71,10 +71,20 @@
     const c = (ins[rk] || {})[sk];
     const pc = permitCell(rk);
     const auto = !c && (sk === 'before' || sk === 'during') && pc && pc.name && pc.at ? pc : null;
-    const autoAfter = c && sk === 'after' && c.source === 'safety_after_auto' ? approvalRecord(rk) : null;
+    const safetyAfter = (ins.safety || {}).after;
+    const autoAfter = sk === 'after' && !c && safetyAfter && safetyAfter.name && pc && pc.name && pc.at
+      ? Object.assign({}, pc, { at: safetyAfter.at }) : null;
+    const storedAutoAfter = c && sk === 'after' && c.source === 'safety_after_auto' ? approvalRecord(rk) : null;
     if (autoAfter) {
       return `<td><div class="insp-cell filled">
                   ${autoAfter.img ? `<img class="sig-img sm" src="${autoAfter.img}">` : '<i class="fa-solid fa-stamp stamp"></i>'}
+                  <div class="insp-name">${E(autoAfter.name)}</div>
+                  <small>${autoAfter.at ? WP.thaiDate(autoAfter.at, true) : '&nbsp;'}</small>
+                </div></td>`;
+    }
+    if (storedAutoAfter) {
+      return `<td><div class="insp-cell filled">
+                  ${storedAutoAfter.img ? `<img class="sig-img sm" src="${storedAutoAfter.img}">` : '<i class="fa-solid fa-stamp stamp"></i>'}
                   <div class="insp-name">${E(c.name)}</div>
                   <small>${c.at ? WP.thaiDate(c.at, true) : '&nbsp;'}</small>
                 </div></td>`;

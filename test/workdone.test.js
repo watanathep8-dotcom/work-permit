@@ -255,7 +255,7 @@ module.exports = function run() {
     return !/WP\.INSP_MERGED_LABEL/.test(src) && /inspectStages\.before/.test(src) && /inspectStages\.during/.test(src) &&
       /inspectStages\.after/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) &&
       /permitCell\(rk\)/.test(src) && /\['before', 'during', 'after'\]/.test(src) && /if \(auto\)/.test(src) &&
-      /const approvalRecord =/.test(src) && /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
+      /const approvalRecord =/.test(src) && /safetyAfter/.test(src) && /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
       /pc && pc\.wait \? 'รออนุมัติ'/.test(src) && /data-s="\$\{sk\}"/.test(src) &&
       /อนุมัติ & ตรวจสอบ \(ก่อนเริ่มงาน \/ ระหว่างทำงาน \/ หลังเสร็จงาน\)/.test(src);
   })());
@@ -263,7 +263,7 @@ module.exports = function run() {
     const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/pages/print.js'), 'utf8');
     return !/INSP_MERGED/.test(src) && /การตรวจสอบ<br>ก่อนเริ่มงาน/.test(src) && /การตรวจสอบ<br>ระหว่างทำงาน/.test(src) &&
       /การตรวจสอบ<br>หลังเสร็จงาน/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) && /approvalRecord\(rk\)/.test(src) &&
-      /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
+      /safetyAfter/.test(src) && /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
       /p\.approved_at \? p\.approver_name : ''/.test(src) && !/done \? p\.approver_name/.test(src);
   })());
   check('dashboard work-type chart shows percentages and cache-busts its script', (() => {

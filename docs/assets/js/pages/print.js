@@ -103,9 +103,12 @@
     const c = (ins[rk] || {})[sk];
     const a = approvalRecord(rk);
     const auto = !c && (sk === 'before' || sk === 'during') && a.name && a.at ? a : null;
-    const autoAfter = c && sk === 'after' && c.source === 'safety_after_auto' ? a : null;
-    if (autoAfter) return signCell(autoAfter.img, c.name, c.at);
-    const shown = c || auto;
+    const safetyAfter = (ins.safety || {}).after;
+    const autoAfter = sk === 'after' && !c && safetyAfter && safetyAfter.name && a.name && a.at
+      ? Object.assign({}, a, { at: safetyAfter.at }) : null;
+    const storedAutoAfter = c && sk === 'after' && c.source === 'safety_after_auto' ? a : null;
+    if (storedAutoAfter) return signCell(storedAutoAfter.img, c.name, c.at);
+    const shown = c || autoAfter || auto;
     return signCell(shown && shown.img, shown && shown.name, shown && shown.at);
   };
   const noteCell = rk => {
