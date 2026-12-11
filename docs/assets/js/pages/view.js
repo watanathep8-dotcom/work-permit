@@ -19,9 +19,11 @@
   }
   const p = r.data.permit, sg = r.data.signs || {}, es = p.es, types = p.work_types;
   const stage = p.status === 'pending' ? p.stage : '';
-  // จป. review (checklist / inspections) as before; approvers read only
-  const editable = safety && ['pending', 'approved'].includes(p.status);
+  // จป. review (checklist / inspections) as before; after closing, keep editing open
+  // only while at least one after-work inspection cell is still unsigned.
   const ins = p.inspections || {};
+  const hasUnsignedAfter = ['owner', 'contractor', 'safety'].some(rk => !ins[rk]?.after?.name);
+  const editable = safety && (['pending', 'approved'].includes(p.status) || (p.status === 'closed' && hasUnsignedAfter));
   const me = (WP.user && WP.user.fullname) || '';
   const myId = +((WP.user && WP.user.id) || 0);
   // the assignee of the current stage 1–2 (the server checks the same again)

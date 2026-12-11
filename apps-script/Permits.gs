@@ -976,6 +976,16 @@ function checkBase_(p, d) {
   }
 }
 
+/** A closed permit remains correctable only while at least one after-work cell is unsigned. */
+function hasUnsignedAfter_(p) {
+  var ins = jdec_(p && p.inspections, {});
+  if (!ins || typeof ins !== 'object' || Array.isArray(ins)) ins = {};
+  return Object.keys(WP_DATA.inspectRoles).some(function (rk) {
+    var c = ins[rk] && ins[rk].after;
+    return !c || !String(c.name || '').trim();
+  });
+}
+
 /** api.php?action=save_review — checklist / LOTO / confined / inspection signatures. */
 function apiSaveReview_(d, ctx) {
   requireAdmin_(d, ctx);
@@ -985,8 +995,9 @@ function apiSaveReview_(d, ctx) {
     var t = table_(ctx, 'permits');
     var p = findById_(t, d.id);
     if (!p) fail_('ไม่พบใบอนุญาต', 'NOT_FOUND');
-    // another จป. may have rejected / closed it (or saved it) since this page was opened
-    if (p.status !== 'pending' && p.status !== 'approved') {
+    // another จป. may have rejected it since this page was opened. A closed permit is
+    // still correctable only when at least one after-work inspection cell is unsigned.
+    if (p.status !== 'pending' && p.status !== 'approved' && !(p.status === 'closed' && hasUnsignedAfter_(p))) {
       fail_('ใบอนุญาตนี้อยู่ในสถานะ "' + WP_DATA.status[p.status].label + '" แล้ว บันทึกผลการตรวจสอบไม่ได้ กรุณาโหลดหน้าใหม่', 'CONFLICT');
     }
     checkBase_(p, d);

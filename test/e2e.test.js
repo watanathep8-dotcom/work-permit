@@ -223,6 +223,15 @@ module.exports = function run() {
   r = post({ action: 'decide', session: S, id: 1, decision: 'close' });
   const c1 = post({ action: 'permit', no: P1.permit_no, t: P1.token }).data;
   check('close', r.ok && c1.permit.status === 'closed' && c1.permit.closed_at && c1.logs.some((l) => l.action === 'close' && l.note === 'ตรวจสอบหลังเสร็จงาน ปิดใบอนุญาต'));
+  r = post({ action: 'save_review', session: S, id: 1, inspections: {
+    owner: { after: { name: 'เจ้าของพื้นที่ หลังเสร็จงาน' } },
+    contractor: { after: { name: 'ผู้รับผิดชอบ หลังเสร็จงาน' } },
+    safety: { after: { name: 'จป. หลังเสร็จงาน' } }
+  } });
+  check('closed permit with unsigned after cells can be edited by safety', r.ok && r.data.inspections.safety.after.name === 'จป. หลังเสร็จงาน', r);
+  const c1After = post({ action: 'permit', session: S, id: 1 }).data.permit.updated_at;
+  r = post({ action: 'save_review', session: S, id: 1, inspections: { safety: { after: { name: 'แก้หลังล็อก' } } } });
+  check('closed permit locks review after all after cells are signed', !r.ok && r.code === 'CONFLICT' && post({ action: 'permit', session: S, id: 1 }).data.permit.updated_at === c1After, r);
 
   // ================================================================ no expiry (planned work window only)
   const end = (wd, f, t) => G.permitEndTs_({ work_date: wd, time_from: f, time_to: t });
