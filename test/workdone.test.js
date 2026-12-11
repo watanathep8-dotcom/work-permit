@@ -218,7 +218,8 @@ module.exports = function run() {
   const kept = r.ok && r.data.inspections;
   check('auto-fill does not overwrite an existing after signature', kept &&
     kept.owner.after.name === 'อารี พื้นที่' && kept.owner.after.at === ins.owner.after.at &&
-    kept.contractor.after.name === 'สมศักดิ์ รับผิดชอบ' && kept.contractor.after.source === 'safety_after_auto', kept);
+    kept.owner.after.source === 'safety_after_auto' && kept.contractor.after.name === 'สมศักดิ์ รับผิดชอบ' &&
+    kept.contractor.after.source === 'safety_after_auto', kept);
   r = post({ action: 'save_review', session: S, id: E.id, checklist: base.checklist, inspections: { safety: { before: { name: '' } } } });
   check('a cell sent empty is still cleared (older page)', r.ok && !r.data.inspections.safety.before && r.data.inspections.safety.after.name === 'ผู้ดูแลระบบ จป.', r.data && r.data.inspections);
   check('inspect_sign "after" cannot overwrite the automatic stamp', post({ action: 'inspect_sign', session: SA, id: E.id, stage: 'after' }).code === 'CONFLICT');
@@ -254,7 +255,7 @@ module.exports = function run() {
     return !/WP\.INSP_MERGED_LABEL/.test(src) && /inspectStages\.before/.test(src) && /inspectStages\.during/.test(src) &&
       /inspectStages\.after/.test(src) && /const inspectionCell = \(rk, sk\)/.test(src) &&
       /permitCell\(rk\)/.test(src) && /\['before', 'during', 'after'\]/.test(src) && /if \(auto\)/.test(src) &&
-      /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
+      /const approvalRecord =/.test(src) && /safety_after_auto/.test(src) && /autoAfter/.test(src) &&
       /pc && pc\.wait \? 'รออนุมัติ'/.test(src) && /data-s="\$\{sk\}"/.test(src) &&
       /อนุมัติ & ตรวจสอบ \(ก่อนเริ่มงาน \/ ระหว่างทำงาน \/ หลังเสร็จงาน\)/.test(src);
   })());

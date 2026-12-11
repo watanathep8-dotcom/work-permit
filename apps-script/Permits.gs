@@ -1020,7 +1020,9 @@ function apiSaveReview_(d, ctx) {
         var name = str_(role[sk] && role[sk].name, 150);
         var old = ins[rk][sk];
         if (name === '') { delete ins[rk][sk]; return; }
-        ins[rk][sk] = { name: name, at: (old && old.name === name) ? old.at : stamp };
+        var next = { name: name, at: (old && old.name === name) ? old.at : stamp };
+        if (old && old.source) next.source = old.source;
+        ins[rk][sk] = next;
       });
       var note = str_(role.note, 500);
       if (note !== '') ins[rk].note = note; else delete ins[rk].note;
@@ -1034,7 +1036,8 @@ function apiSaveReview_(d, ctx) {
     if (safetyAfterSent && safetyAfter && String(safetyAfter.name || '').trim()) {
       ['contractor', 'owner'].forEach(function (rk) {
         var name = rk === 'contractor' ? str_(p.responsible_name, 150) : str_(p.area_owner_name, 150);
-        if (name && (!ins[rk].after || !String(ins[rk].after.name || '').trim())) {
+        var approvedAt = rk === 'contractor' ? p.resp_approved_at : p.area_approved_at;
+        if (name && approvedAt && (!ins[rk].after || !String(ins[rk].after.name || '').trim())) {
           ins[rk].after = { name: name, at: safetyAfter.at || stamp, source: 'safety_after_auto' };
         }
       });

@@ -49,6 +49,7 @@
     if (rk === 'safety') { const c = (ins.safety || {}).permit; return { name: c ? c.name : (p.approved_at ? p.approver_name : ''), at: c ? c.at : (p.approved_at || ''), img: p.approved_at ? sg.approver : '', wait: stage === 'safety' }; }
     return null; // legacy permit without workflow: typed by the จป. as before
   };
+  const approvalRecord = rk => permitCell(rk) || { name: '', at: '', img: '' };
   // The approval signature is also the automatic before/during inspection stamp.
   // Explicit legacy before/during stamps remain the source for those cells when present.
   const stampCell = c => `<td><div class="insp-cell ${c ? 'filled' : ''}">`;
