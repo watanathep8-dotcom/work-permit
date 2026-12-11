@@ -243,7 +243,7 @@
     editBase = p.updated_at || '';
     WP.setPage('แก้ไขข้อมูลใบอนุญาต ' + p.permit_no, 'list');
     top.className = 'alert warn mb2';
-    top.innerHTML = `<i class="fa-solid fa-pen-to-square"></i><div>กำลังแก้ไขข้อมูลใบอนุญาต <b>${E(p.permit_no)}</b> ${WP.statusBadge(p.es)} — แก้ไขข้อมูลที่ผู้ขอกรอกได้ทุกขั้นตอน แล้วกด <b>บันทึกการแก้ไข</b> (ต้องใช้รหัสแก้ไขข้อมูลของคุณ — รหัสเฉพาะ จป.)
+    top.innerHTML = `<i class="fa-solid fa-pen-to-square"></i><div>กำลังแก้ไขข้อมูลใบอนุญาต <b>${E(p.permit_no)}</b> ${WP.statusBadge(p.es)} — แก้ไขข้อมูลที่ผู้ขอกรอกได้ทุกขั้นตอน แล้วกด <b>บันทึกการแก้ไข</b> (ต้องใช้รหัสแก้ไขข้อมูลของคุณ — รหัสเฉพาะ จป.)<br><small>กดขั้นตอนที่ 1–3 ด้านบนเพื่อเลือกส่วนข้อมูลที่ต้องการแก้ไข</small>
       <br><a href="${view}"><i class="fa-solid fa-arrow-left"></i> กลับไปหน้าพิจารณาโดยไม่บันทึก</a></div>`;
     const sum = $('#edit-summary');
     sum.className = 'alert info mb2';
@@ -268,6 +268,7 @@
     if ((+p.worker_count || 0) > (p.workers || []).length) { form.worker_count.value = +p.worker_count; form.worker_count.dataset.manual = '1'; }
     initial = { checklist: p.checklist || {}, loto: p.loto || [], confined: p.confined || {} };
     buildChecklist(); // render now so the sections are saved even if step 3 is never opened
+    if (editId) go(0);
     $('#submit').disabled = false;
   } else {
     addWorker(false); addWorker(false);

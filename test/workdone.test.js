@@ -261,6 +261,10 @@ module.exports = function run() {
     const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/pages/view.js'), 'utf8');
     return /hasUnsignedAfter/.test(src) && /p\.status === 'closed' && hasUnsignedAfter/.test(src) && /\['pending', 'approved'\]\.includes\(p\.status\) \|\|/.test(src);
   })());
+  check('edit permit opens on editable data step with guidance', (() => {
+    const src = fs.readFileSync(path.join(ROOT, 'docs/assets/js/request.js'), 'utf8');
+    return /กดขั้นตอนที่ 1–3/.test(src) && /if \(editId\) go\(0\);/.test(src);
+  })());
   check('canReportWorkDone: approved & not reported only', WP.canReportWorkDone({ status: 'approved', es: 'approved' }) &&
     !WP.canReportWorkDone({ status: 'approved', work_done_at: '2026-10-08 10:00:00' }) && ['pending', 'rejected', 'closed'].every((s) => !WP.canReportWorkDone({ status: s })));
   const wh = WP.workDoneHTML({ status: 'approved', work_done_at: '2026-10-08 16:30:00', work_done_note: 'เสร็จ <script>', work_done_photos: [{ fid: 'abc', name: 'a"b.jpg', mime: 'image/jpeg', size: 10 }] });
