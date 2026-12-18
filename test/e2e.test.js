@@ -97,7 +97,7 @@ module.exports = function run() {
     work_date: '2026-10-05', time_from: '08:00', time_to: '17:00', requester_title: 'นาย',
     requester_name: 'สมชาย ใจดี', requester_company: 'ผู้รับเหมา ก', requester_phone: '081-234-5678',
     owner_name: 'วิชัย', owner_phone: '0899999999', location: '=HYPERLINK("http://evil")', job_detail: 'เชื่อมท่อ\nบรรทัด 2',
-    workers: [{ name: 'คนงาน 1', role: 'ช่างเชื่อม', idno: '123' }, { name: '' }, { name: 'คนงาน 2' }],
+    workers: [{ name: 'คนงาน 1', role: 'ช่างเชื่อม', phone: '081-111-2222', idno: '123' }, { name: '' }, { name: 'คนงาน 2' }],
     checklist: { h1: true, h8: { sel: ['ถุงมือ', 'ไม่มีจริง'], other: 'x' }, e6: { on: true, text: 'ข้อกำหนด' }, cs4_1: 'ใช่', cs4_12: 'ไม่ใช่', cs4_12_t: 'อื่นๆ', zzz: 'drop me' },
     loto: [{ item: 'MDB-1', t_on: '08:00', by_on: 'A', hacker: 'x' }],
     confined: { gas: [{ o2: '20.9', lel: '0', by: 'จป.', time: '08:10' }], close: { done: true } },
@@ -145,7 +145,7 @@ module.exports = function run() {
   const v1 = r.ok && r.data.permit;
   check('permit by token', v1 && v1.permit_no === P1.permit_no && v1.status === 'pending' && v1.es === 'pending', r);
   check('work types filtered', v1 && v1.work_types.join() === 'hot,electric,confined');
-  check('workers cleaned', v1 && v1.worker_count === 2 && v1.workers.length === 2);
+  check('workers cleaned', v1 && v1.worker_count === 2 && v1.workers.length === 2 && v1.workers[0].phone === '081-111-2222');
   // no _v = a checklist from a page cached before the paper-form update → upgraded (old "ถุงมือ" of h8 has no equivalent → Other)
   check('checklist sanitized', v1 && !('zzz' in v1.checklist) && v1.checklist.h8.sel.join() === '' && v1.checklist.h8.other === 'x, ถุงมือ' &&
     v1.checklist.cs4_12_t === 'อื่นๆ' && v1.checklist.e6.on === true && v1.checklist._v === G.WP_DATA.config.checklistVersion, v1 && v1.checklist);

@@ -46,7 +46,7 @@
   form.worker_count.addEventListener('input', () => { form.worker_count.dataset.manual = '1'; });
   const addWorker = (focus = true, w = {}) => {
     const tr = document.createElement('tr'); tr.className = 'row-in';
-    tr.innerHTML = `<td></td><td><input class="input" data-w="name" placeholder="ชื่อ - นามสกุล"></td><td><input class="input" data-w="role" placeholder="เช่น ช่างเชื่อม / หัวหน้างาน"></td><td><input class="input" data-w="idno" placeholder="(ถ้ามี)"></td>
+    tr.innerHTML = `<td></td><td><input class="input" data-w="name" placeholder="ชื่อ - นามสกุล"></td><td><input class="input" data-w="role" placeholder="เช่น ช่างเชื่อม / หัวหน้างาน"></td><td><input class="input" data-w="phone" type="tel" inputmode="tel" placeholder="081-234-5678"></td><td><input class="input" data-w="idno" placeholder="(ถ้ามี)"></td>
       <td><button type="button" class="btn-icon" title="ลบ"><i class="fa-solid fa-trash-can"></i></button></td>`;
     $$('input', tr).forEach(i => { i.value = w[i.dataset.w] || ''; });
     $('button', tr).onclick = () => { tr.style.opacity = 0; tr.style.transform = 'translateX(30px)'; tr.style.transition = '.3s'; setTimeout(() => { tr.remove(); renumber(); }, 300); };
@@ -162,6 +162,11 @@
     if (s === 1 && form.requester_phone.value && !/^[0-9+\-\s()]{6,20}$/.test(form.requester_phone.value)) {
       form.requester_phone.classList.add('invalid'); first = form.requester_phone; ok = false;
     }
+    if (s === 1) $$('#workers input[data-w=phone]').forEach(i => {
+      const bad = i.value.trim() && !/^[0-9+\-\s()]{6,20}$/.test(i.value.trim());
+      i.classList.toggle('invalid', !!bad);
+      if (bad) { ok = false; first = first || i; }
+    });
     if (s === 1 && ok && !$$('#workers input[data-w=name]').some(i => i.value.trim())) {
       const n = $('#workers input[data-w=name]');
       if (n) { n.classList.add('invalid'); n.focus(); n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }

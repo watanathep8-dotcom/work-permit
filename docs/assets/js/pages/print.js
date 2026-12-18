@@ -180,8 +180,8 @@
     h += `<div class="page">
   <table>
     <tr><td colspan="4" class="sec">เอกสารแนบ: รายชื่อพนักงานเข้าปฏิบัติงาน (${ws.length} คน${(+p.worker_count || 0) > ws.length ? ` จากทั้งหมด ${+p.worker_count} คน` : ''}) — ${E(p.permit_no)}</td></tr>
-    <tr class="sub"><th style="width:6%">#</th><th>ชื่อ - นามสกุล</th><th>ตำแหน่ง / หน้าที่</th><th>เลขบัตรประชาชน / บัตรพนักงาน</th></tr>
-    ${ws.map((w, i) => `<tr><td>${i + 1}</td><td class="val">${E(w.name || '')}</td><td class="val">${E(w.role || '')}</td><td class="val">${E(w.idno || '')}</td></tr>`).join('')}
+    <tr class="sub"><th style="width:6%">#</th><th>ชื่อ - นามสกุล</th><th>ตำแหน่ง / หน้าที่</th><th>เบอร์โทรศัพท์</th><th>เลขบัตรประชาชน / บัตรพนักงาน</th></tr>
+    ${ws.map((w, i) => `<tr><td>${i + 1}</td><td class="val">${E(w.name || '')}</td><td class="val">${E(w.role || '')}</td><td class="val">${E(w.phone || '')}</td><td class="val">${E(w.idno || '')}</td></tr>`).join('')}
   </table>
 </div>`;
   }

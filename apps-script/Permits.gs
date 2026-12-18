@@ -196,7 +196,7 @@ function cleanWorkers_(raw) {
   (Array.isArray(raw) ? raw : []).some(function (w) {
     w = (w && typeof w === 'object') ? w : {};
     if (str_(w.name) === '') return false;
-    out.push({ name: str_(w.name, 150), role: str_(w.role, 150), idno: str_(w.idno, 50) });
+    out.push({ name: str_(w.name, 150), role: str_(w.role, 150), phone: str_(w.phone, 30), idno: str_(w.idno, 50) });
     return out.length >= 200;
   });
   return out;

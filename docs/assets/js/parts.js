@@ -69,8 +69,8 @@
     if (ws.length) {
       h += `<div class="card mb2 reveal">
     <div class="card-h"><span class="ch-ic"><i class="fa-solid fa-users ic-beat"></i></span><h3>รายชื่อพนักงาน (${ws.length} คน)</h3></div>
-    <div class="card-b"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>ชื่อ - นามสกุล</th><th>ตำแหน่ง / หน้าที่</th><th>เลขบัตร</th></tr></thead><tbody>` +
-        ws.map((w, i) => `<tr><td>${i + 1}</td><td>${E(w.name)}</td><td>${E(w.role || '')}</td><td>${E(w.idno || '')}</td></tr>`).join('') +
+    <div class="card-b"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>ชื่อ - นามสกุล</th><th>ตำแหน่ง / หน้าที่</th><th>เบอร์โทรศัพท์</th><th>เลขบัตร</th></tr></thead><tbody>` +
+        ws.map((w, i) => `<tr><td>${i + 1}</td><td>${E(w.name)}</td><td>${E(w.role || '')}</td><td>${w.phone ? `<a href="tel:${E(w.phone.replace(/[^0-9+]/g, ''))}">${E(w.phone)}</a>` : ''}</td><td>${E(w.idno || '')}</td></tr>`).join('') +
         `</tbody></table></div></div>
   </div>`;
     }
