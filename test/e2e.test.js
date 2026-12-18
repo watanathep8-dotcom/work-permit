@@ -60,7 +60,7 @@ module.exports = function run() {
   // ================================================================ public GET
   check('GET ping', get({ action: 'ping' }).ok);
   const cfg = get({ action: 'config' });
-  check('GET config returns reference data', cfg.ok && cfg.data.companies.length === 2 && cfg.data.companies.indexOf('บริษัท เทพวัฒนา จำกัด') < 0 && cfg.data.workTypes.confined.form === 'FM-EMR-46');
+  check('GET config returns reference data for Nap and Thep Watana', cfg.ok && cfg.data.companies.length === 3 && cfg.data.companies.indexOf('บริษัท เทพวัฒนา จำกัด') >= 0 && cfg.data.workTypes.confined.form === 'FM-EMR-46');
   check('GET stats', get({ action: 'stats' }).data.total === 0);
   check('GET on POST-only action refused', !get({ action: 'permits' }).ok);
   check('unknown action', post({ action: 'nope' }).code === 'NOT_FOUND');
@@ -452,7 +452,7 @@ module.exports = function run() {
   check('edit: sections sanitized like submit', ep && ep.checklist.h1 === true && !('junk' in ep.checklist) && ep.loto.length === 1 && ep.loto[0].item === 'MDB-2' && ep.confined === null, ep);
   {
     // A company removed from the list stays valid only for edits of permits that already use it.
-    const OLD = 'บริษัท เทพวัฒนา จำกัด';
+    const OLD = 'บริษัท เก่าที่เลิกใช้ จำกัด';
     const tryClean = (keep) => { try { G.cleanRequestFields_(Object.assign(editBody(), { company: OLD }), keep); return true; } catch (e) { return e.message; } };
     check('company no longer offered: allowed when an edit keeps it', tryClean({ company: OLD }) === true, tryClean({ company: OLD }));
     check('company no longer offered: rejected on submit', /บริษัท/.test(String(tryClean(null))));
