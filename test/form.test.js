@@ -90,8 +90,11 @@ module.exports = function run() {
     action: 'submit', company: D.companies[0], permit_type: 'contractor', work_types: ['general', 'hot', 'electric'],
     work_date: '2026-10-06', time_from: '08:00', time_to: '17:00', requester_title: 'นาย', requester_name: 'ผู้ขอ',
     requester_company: 'ผู้รับเหมา ก', requester_phone: '0812345678', owner_name: 'เจ้าของงาน', location: 'อาคาร 1', job_detail: 'งาน',
-    workers: [{ name: 'ก' }], requester_sign: SIG
+    workers: [{ name: 'ก', phone: '0812345678' }], requester_sign: SIG
   }, o);
+
+  const missingWorkerPhone = post(body({ workers: [{ name: 'ก', role: 'ช่าง' }] }));
+  check('worker phone is required', !missingWorkerPhone.ok && /เบอร์โทรศัพท์/.test(missingWorkerPhone.error), missingWorkerPhone);
 
   // -- v2 checklist (the current page) is stored as sent (cleaned)
   let r = post(body({ worker_count: 12, checklist: { _v: 2, g1: { sel: ['แว่นนิรภัย', 'แว่นครอบตา'], other: 'ปลั๊กอุดหู' }, g2doc: 'ใบรับรองเครื่องเชื่อม', h8: { sel: ['เอี๊ยมหนังกันสะเก็ดไฟ'], other: '' }, h9: 'x', e8: { on: true, text: 'ใบอนุญาตช่างไฟ' }, g2: true, _legacy: { general: ['ปลอม'], bogus: ['x'] } } }));
@@ -102,7 +105,7 @@ module.exports = function run() {
     p.checklist.h8.sel.join() === 'เอี๊ยมหนังกันสะเก็ดไฟ' && p.checklist.e8.text === 'ใบอนุญาตช่างไฟ' && p.checklist._v === 2, p.checklist);
   check('v2: retired id ignored, _legacy limited to known work types', !('g2' in p.checklist) && JSON.stringify(p.checklist._legacy) === '{"general":["ปลอม"]}', p.checklist);
   check('stated head count ≥ typed rows ("จำนวน ... คน โดยมีรายชื่อตามเอกสารแนบ")', p.worker_count === 12 && p.workers.length === 1);
-  r = post(body({ worker_count: 0, workers: [{ name: 'ก' }, { name: 'ข' }] }));
+  r = post(body({ worker_count: 0, workers: [{ name: 'ก', phone: '0812345678' }, { name: 'ข', phone: '0823456789' }] }));
   check('head count never below the typed rows', post({ action: 'permit', no: r.data.permit_no, t: r.data.token }).data.permit.worker_count === 2);
   r = post(body({ worker_count: 'abc' }));
   check('head count: junk → typed rows', post({ action: 'permit', no: r.data.permit_no, t: r.data.token }).data.permit.worker_count === 1);

@@ -59,7 +59,7 @@ module.exports = function run() {
     action: 'submit', company: D.companies[0], permit_type: 'contractor', work_types: ['general', 'hot', 'height', 'electric', 'chemical'],
     work_date: '2026-10-07', time_from: '08:00', time_to: '17:00', requester_title: 'นาย', requester_name: 'ผู้ขอ',
     requester_company: 'ผู้รับเหมา ก', requester_phone: '0812345678', owner_name: 'เจ้าของงาน', location: 'อาคาร 1', job_detail: 'งาน',
-    workers: [{ name: 'ก' }], requester_sign: SIG
+    workers: [{ name: 'ก', phone: '0812345678' }], requester_sign: SIG
   }, o);
   const file = (item, name, buf) => ({ item, name, base64: b64(buf) });
 

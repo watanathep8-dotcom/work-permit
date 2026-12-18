@@ -191,12 +191,16 @@ function cleanConfined_(d) {
   return o;
 }
 
-function cleanWorkers_(raw) {
+function cleanWorkers_(raw, requireComplete) {
   var out = [];
   (Array.isArray(raw) ? raw : []).some(function (w) {
     w = (w && typeof w === 'object') ? w : {};
-    if (str_(w.name) === '') return false;
-    out.push({ name: str_(w.name, 150), role: str_(w.role, 150), phone: str_(w.phone, 30), idno: str_(w.idno, 50) });
+    var name = str_(w.name, 150), phone = str_(w.phone, 30);
+    var any = name !== '' || str_(w.role) !== '' || phone !== '' || str_(w.idno) !== '';
+    if (!any) return false;
+    if (name === '') fail_('กรุณากรอกชื่อ - นามสกุลของพนักงาน');
+    if (requireComplete && phone === '') fail_('กรุณากรอกเบอร์โทรศัพท์ของพนักงาน: ' + name);
+    out.push({ name: name, role: str_(w.role, 150), phone: phone, idno: str_(w.idno, 50) });
     return out.length >= 200;
   });
   return out;
@@ -575,7 +579,8 @@ function cleanRequestFields_(d, keep) {
   ['time_from', 'time_to'].forEach(function (k) { if (!/^\d{2}:\d{2}$/.test(String(d[k] || ''))) fail_('เวลาไม่ถูกต้อง'); });
   var req = { requester_name: 'ชื่อผู้ขออนุญาต', requester_company: 'บริษัท/หน่วยงาน', requester_phone: 'เบอร์โทรศัพท์', owner_name: 'ผู้รับผิดชอบงานโครงการ', location: 'สถานที่ปฏิบัติงาน', job_detail: 'รายละเอียดงาน' };
   Object.keys(req).forEach(function (k) { if (str_(d[k]) === '') fail_('กรุณากรอก ' + req[k]); });
-  var workers = cleanWorkers_(d.workers);
+  var hasWorkers = Object.prototype.hasOwnProperty.call(d, 'workers');
+  var workers = hasWorkers ? cleanWorkers_(d.workers, true) : (keep ? cleanWorkers_(jdec_(keep.workers, []), false) : cleanWorkers_(d.workers, true));
   // a new request names at least one worker (edits of older permits stay as they were)
   if (!keep && !workers.length) fail_('กรุณากรอกรายชื่อพนักงานเข้าปฏิบัติงานอย่างน้อย 1 คน');
   // "จำนวน ___ คน โดยมีรายชื่อตามเอกสารแนบ": the stated head count may exceed the typed

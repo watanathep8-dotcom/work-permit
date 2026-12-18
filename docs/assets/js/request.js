@@ -162,16 +162,28 @@
     if (s === 1 && form.requester_phone.value && !/^[0-9+\-\s()]{6,20}$/.test(form.requester_phone.value)) {
       form.requester_phone.classList.add('invalid'); first = form.requester_phone; ok = false;
     }
-    if (s === 1) $$('#workers input[data-w=phone]').forEach(i => {
-      const bad = i.value.trim() && !/^[0-9+\-\s()]{6,20}$/.test(i.value.trim());
-      i.classList.toggle('invalid', !!bad);
-      if (bad) { ok = false; first = first || i; }
-    });
-    if (s === 1 && ok && !$$('#workers input[data-w=name]').some(i => i.value.trim())) {
-      const n = $('#workers input[data-w=name]');
-      if (n) { n.classList.add('invalid'); n.focus(); n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-      Swal.fire({ icon: 'warning', title: 'กรุณากรอกรายชื่อพนักงาน', text: 'กรอกชื่อพนักงานเข้าปฏิบัติงานอย่างน้อย 1 คน' });
-      return false;
+    if (s === 1) {
+      let hasWorker = false, missing = '';
+      $$('tr', wb).forEach(tr => {
+        const name = $('input[data-w=name]', tr), phone = $('input[data-w=phone]', tr);
+        const hasData = $$('input', tr).some(i => i.value.trim());
+        if (!hasData) return;
+        hasWorker = true;
+        const missingName = !name.value.trim(), missingPhone = !phone.value.trim();
+        name.classList.toggle('invalid', missingName);
+        phone.classList.toggle('invalid', missingPhone);
+        if (missingName || missingPhone) { ok = false; first = first || (missingName ? name : phone); missing = missingName ? 'ชื่อ - นามสกุล' : 'เบอร์โทรศัพท์'; }
+        if (!missingPhone && !/^[0-9+\-\s()]{6,20}$/.test(phone.value.trim())) {
+          phone.classList.add('invalid'); ok = false; first = first || phone; missing = 'รูปแบบเบอร์โทรศัพท์';
+        }
+      });
+      if (!hasWorker) {
+        const n = $('#workers input[data-w=name]');
+        if (n) { n.classList.add('invalid'); n.focus(); n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        Swal.fire({ icon: 'warning', title: 'กรุณากรอกรายชื่อพนักงาน', text: 'กรอกชื่อ - นามสกุล และเบอร์โทรศัพท์ของพนักงานอย่างน้อย 1 คน' });
+        return false;
+      }
+      if (!ok && missing) Swal.fire({ icon: 'warning', title: 'ข้อมูลพนักงานไม่ครบ', text: 'กรุณากรอก' + missing + 'ให้ครบถ้วน' });
     }
     if (!ok) { first?.focus(); first?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     return ok;
@@ -218,7 +230,7 @@
     owner_name: form.owner_name.value.trim(), owner_phone: form.owner_phone.value.trim(),
     location: form.location.value.trim(), job_detail: form.job_detail.value.trim(),
     worker_count: Math.max(+form.worker_count.value || 0, 0),
-    workers: $$('tr', wb).map(tr => { const o = {}; $$('input', tr).forEach(i => o[i.dataset.w] = i.value.trim()); return o; }).filter(w => w.name),
+    workers: $$('tr', wb).map(tr => { const o = {}; $$('input', tr).forEach(i => o[i.dataset.w] = i.value.trim()); return o; }).filter(w => w.name || w.phone || w.role || w.idno),
     checklist: WP.collectChecklist($('#checklist')),
     loto: types().includes('electric') && $('#loto table') ? WP.collectLoto($('#loto')) : [],
     confined: types().includes('confined') && $('#cs-box table') ? WP.collectConfined($('#cs-box')) : null,

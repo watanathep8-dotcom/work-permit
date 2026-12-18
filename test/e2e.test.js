@@ -97,7 +97,7 @@ module.exports = function run() {
     work_date: '2026-10-05', time_from: '08:00', time_to: '17:00', requester_title: 'นาย',
     requester_name: 'สมชาย ใจดี', requester_company: 'ผู้รับเหมา ก', requester_phone: '081-234-5678',
     owner_name: 'วิชัย', owner_phone: '0899999999', location: '=HYPERLINK("http://evil")', job_detail: 'เชื่อมท่อ\nบรรทัด 2',
-    workers: [{ name: 'คนงาน 1', role: 'ช่างเชื่อม', phone: '081-111-2222', idno: '123' }, { name: '' }, { name: 'คนงาน 2' }],
+    workers: [{ name: 'คนงาน 1', role: 'ช่างเชื่อม', phone: '081-111-2222', idno: '123' }, { name: '' }, { name: 'คนงาน 2', phone: '082-222-3333' }],
     checklist: { h1: true, h8: { sel: ['ถุงมือ', 'ไม่มีจริง'], other: 'x' }, e6: { on: true, text: 'ข้อกำหนด' }, cs4_1: 'ใช่', cs4_12: 'ไม่ใช่', cs4_12_t: 'อื่นๆ', zzz: 'drop me' },
     loto: [{ item: 'MDB-1', t_on: '08:00', by_on: 'A', hacker: 'x' }],
     confined: { gas: [{ o2: '20.9', lel: '0', by: 'จป.', time: '08:10' }], close: { done: true } },
@@ -117,7 +117,7 @@ module.exports = function run() {
   bad('attachment ext not allowed', (b) => { b.attachment.name = 'x.exe'; }, /ชนิดไฟล์/);
   bad('attachment content mismatch', (b) => { b.attachment.name = 'x.png'; }, /ไม่ตรง/);
   bad('attachment > 10 MB', (b) => { b.attachment.base64 = Buffer.alloc(10 * 1048576 + 10, 0x25).toString('base64'); }, /ใหญ่เกิน/);
-  bad('oversize workers JSON (cell limit)', (b) => { b.workers = Array.from({ length: 200 }, (_, i) => ({ name: 'ก'.repeat(150), role: 'ข'.repeat(150), idno: String(i).repeat(50) })); }, /ขีดจำกัด/);
+  bad('oversize workers JSON (cell limit)', (b) => { b.workers = Array.from({ length: 200 }, (_, i) => ({ name: 'ก'.repeat(150), role: 'ข'.repeat(150), phone: '0812345678', idno: String(i).repeat(50) })); }, /ขีดจำกัด/);
   check('rejected submits created no Drive files', gas.files.size === 0);
 
   r = post(base());
@@ -323,7 +323,7 @@ module.exports = function run() {
       work_date: '2026-10-07', time_from: '22:00', time_to: '04:00',
       requester_name: 'สมชาย (แก้)', requester_company: 'ผู้รับเหมา ข', requester_phone: '0822222222',
       owner_name: 'วิชัย 2', owner_phone: '', location: '+SUM(1,2)', job_detail: 'ซ่อมท่อ',
-      workers: [{ name: 'ก' }, { name: 'ข', role: 'ช่าง' }, { name: '' }, { name: 'ค', idno: '9' }],
+      workers: [{ name: 'ก', phone: '0811111111' }, { name: 'ข', role: 'ช่าง', phone: '0822222222' }, { name: '' }, { name: 'ค', idno: '9', phone: '0833333333' }],
       checklist: { h1: true, g1: true, junk: 1 }, loto: [{ item: 'MDB-2' }], confined: { gas: [{ o2: '20' }] },
       // must be ignored:
       status: 'approved', permit_no: 'WP-HACKED-001', token: 'f'.repeat(32), approver_name: 'แฮกเกอร์', approved_at: '2026-01-01 00:00:00',
@@ -430,7 +430,7 @@ module.exports = function run() {
   badEdit('missing phone', (b) => { delete b.requester_phone; }, /เบอร์โทรศัพท์/);
   badEdit('missing location', (b) => { b.location = ''; }, /สถานที่/);
   badEdit('missing job detail', (b) => { b.job_detail = ''; }, /รายละเอียดงาน/);
-  badEdit('oversize workers JSON (cell limit)', (b) => { b.workers = Array.from({ length: 200 }, (_, i) => ({ name: 'ก'.repeat(150), role: 'ข'.repeat(150), idno: String(i).repeat(50) })); }, /ขีดจำกัด/);
+  badEdit('oversize workers JSON (cell limit)', (b) => { b.workers = Array.from({ length: 200 }, (_, i) => ({ name: 'ก'.repeat(150), role: 'ข'.repeat(150), phone: '0812345678', idno: String(i).repeat(50) })); }, /ขีดจำกัด/);
   check('edit: unknown permit → NOT_FOUND', post(editBody({ id: 999 })).code === 'NOT_FOUND');
   check('edit: invalid input changed nothing', rowOf(P4.id) === p4Before && logRows() === logsBefore0);
 
